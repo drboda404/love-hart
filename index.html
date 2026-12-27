@@ -1,78 +1,26 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الحب بكل اللغات</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Love in Every Language</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
     body {
       margin: 0;
-      min-height: 100vh;
       overflow: hidden;
       background: #0a0a1e;
-      color: white;
-      font-family: Arial, sans-serif;
     }
 
     canvas {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
       display: block;
-    }
-
-    .message {
-      position: fixed;
-      z-index: 1;
-      top: 28px;
-      left: 16px;
-      right: 16px;
-      text-align: center;
-      pointer-events: none;
-      text-shadow: 0 2px 18px rgba(255, 100, 170, 0.6);
-    }
-
-    .message h1 {
-      margin: 0 0 8px;
-      color: #ffd3e6;
-      font-size: clamp(24px, 5vw, 42px);
-    }
-
-    .message p {
-      margin: 0;
-      color: #e8dbea;
-      font-size: clamp(14px, 2.5vw, 18px);
-    }
-
-    .footer {
-      position: fixed;
-      z-index: 1;
-      bottom: 20px;
-      left: 16px;
-      right: 16px;
-      text-align: center;
-      color: #c9bdd3;
-      font-size: 13px;
-      pointer-events: none;
     }
   </style>
 </head>
 
 <body>
-  <header class="message">
-    <h1>الحب بكل اللغات ❤️</h1>
-    <p>كل كلمة بتحكي نفس الحكاية</p>
-  </header>
-
-  <footer class="footer">حرّك جهازك أو اسحب الشاشة لمشاهدة القلب من زوايا مختلفة</footer>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
-
   <script>
     let particles = [];
 
@@ -87,89 +35,44 @@
     ];
 
     const PARTICLE_COUNT = 2000;
+    const HEART_SCALE = 11;
 
     function setup() {
       createCanvas(windowWidth, windowHeight, WEBGL);
       textAlign(CENTER, CENTER);
 
-      const heartScale = min(11, min(width, height) * 0.022);
-
       for (let i = 0; i < PARTICLE_COUNT; i++) {
-        // نقطة البداية: توزيع دائري
-        const angle = random(TWO_PI);
-        const radius = heartScale * random(14, 18);
+        let angle = random(TWO_PI);
+        let radius = 150 + random(-20, 20);
 
-        const start = {
+        let start = {
           x: cos(angle) * radius,
           y: sin(angle) * radius * 0.6,
-          z: random(-heartScale * 5, heartScale * 5)
+          z: random(-100, 100)
         };
 
-        // نقطة الهدف: نقطة عشوائية داخل شكل القلب
-        const t = random(TWO_PI);
-        const fillScale = sqrt(random());
+        let t = random(TWO_PI);
+        let fillScale = sqrt(random());
 
-        const heartX = 16 * pow(sin(t), 3);
-        const heartY =
+        let heartX = 16 * pow(sin(t), 3);
+        let heartY =
           13 * cos(t) -
           5 * cos(2 * t) -
           2 * cos(3 * t) -
           cos(4 * t);
 
-        const target = {
-          x: heartX * heartScale * fillScale,
-          y: -heartY * heartScale * fillScale,
-          z: random(-heartScale * 4, heartScale * 4)
+        let target = {
+          x: heartX * HEART_SCALE * fillScale,
+          y: -heartY * HEART_SCALE * fillScale,
+          z: random(-45, 45)
         };
 
         particles.push({
           start,
           target,
-          language: random(languages),
-          size: random(7, 10)
+          lang: random(languages)
         });
       }
     }
 
     function draw() {
-      background(10, 10, 30);
-
-      // انتقال تدريجي من الدائرة إلى القلب
-      let morph = constrain(frameCount / 150, 0, 1);
-      morph = easeInOutCubic(morph);
-
-      // نبضة خفيفة للقلب
-      const pulse = 1 + sin(frameCount * 0.06) * 0.025;
-
-      rotateY(frameCount * 0.004);
-      rotateX(-0.2);
-
-      scale(pulse);
-
-      for (const particle of particles) {
-        const x = lerp(particle.start.x, particle.target.x, morph);
-        const y = lerp(particle.start.y, particle.target.y, morph);
-        const z = lerp(particle.start.z, particle.target.z, morph);
-
-        push();
-        translate(x, y, z);
-        noStroke();
-        fill(255, 150, 200, 235);
-        textSize(particle.size);
-        text(particle.language, 0, 0);
-        pop();
-      }
-    }
-
-    function easeInOutCubic(t) {
-      return t < 0.5
-        ? 4 * t * t * t
-        : 1 - pow(-2 * t + 2, 3) / 2;
-    }
-
-    function windowResized() {
-      resizeCanvas(windowWidth, windowHeight);
-    }
-  </script>
-</body>
-</html>
